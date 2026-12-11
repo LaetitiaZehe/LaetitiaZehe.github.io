@@ -1,0 +1,143 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=1.2cm,top=1cm,bottom=1cm]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\definecolor{headerblue}{HTML}{2B3A4A}
+\definecolor{accent}{HTML}{2E8B72}
+\definecolor{sidebg}{HTML}{EEF3F1}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlist[itemize]{leftmargin=1.1em,itemsep=1pt,topsep=2pt,parsep=0pt,label=\textcolor{accent}{\textbullet}}
+
+% Titre de section
+\newcommand{\sect}[1]{\vspace{9pt}{\color{accent}\large\bfseries\MakeUppercase{#1}}\\[-5pt]{\color{accent}\rule{\linewidth}{0.8pt}}\vspace{4pt}\par}
+% Titre de la barre latérale
+\newcommand{\side}[1]{\vspace{8pt}{\color{accent}\bfseries\small\MakeUppercase{#1}}\\[-4pt]{\color{accent}\rule{\linewidth}{0.6pt}}\vspace{3pt}\par}
+% Événement : dates, poste, organisation, lieu
+\newcommand{\event}[4]{%
+  \vspace{5pt}%
+  {\bfseries #2}\hfill{\small\color{headerblue}#1}\\
+  {\color{accent}\itshape #3}, #4\par\vspace{1pt}}
+
+\begin{document}
+
+% En-tête
+\noindent\colorbox{headerblue}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+  \centering\vspace{10pt}
+  {\color{white}\fontsize{26}{30}\selectfont\bfseries LAETITIA\ \ ZEHE}\\[4pt]
+  {\color{white}\small\scshape Étudiante à la maîtrise en études internationales}\vspace{10pt}}}
+
+\vspace{10pt}
+
+\noindent
+\begin{minipage}[t]{0.47\linewidth}
+\small
+\side{Contact}
+Laetitia Marie Bénédicte Zehe\\
+2495 Rue Lionel-Audet, Québec (Québec) G1C 0S4\\
+Tél. : 613 240-8692\\
+\href{mailto:laetitiamariezehe@gmail.com}{laetitiamariezehe@gmail.com}
+
+\side{Profil}
+Communicatrice et journaliste de formation, spécialisée en communications numériques, rédaction et stratégies multimédias. Fortes capacités rédactionnelles (discours, Web, communiqués de presse) et bon esprit d'équipe.
+
+\side{Logiciels maîtrisés}
+Suite MS Office (Word, Excel, PowerPoint, SharePoint), Mailchimp, Typo3, Google Analytics, WordPress, InDesign, Canva, iMovie, Avid
+\end{minipage}%
+\hspace{0.04\linewidth}%
+\begin{minipage}[t]{0.49\linewidth}
+\small
+\side{Compétences}
+\begin{itemize}
+  \item Gestion et marketing des plateformes de communication (sites Web, réseaux sociaux, infolettres)
+  \item Organisation et gestion d'évènements
+  \item Stratégies de communication multimédias
+  \item Relations publiques
+  \item Montage vidéo et photo; création de reportages
+  \item Conception d'agendas
+\end{itemize}
+\end{minipage}
+
+\small
+\sect{Formation}
+\event{En cours}{Maîtrise en études internationales -- Développement international}{Université Laval}{Québec}
+\event{2020--2022}{Baccalauréat en journalisme numérique}{Université d'Ottawa}{Ottawa}
+\event{2018--2020}{DEC en journalisme numérique}{Collège La Cité}{Ottawa}
+
+\sect{Expérience professionnelle}
+
+\event{2025--2026}{Agente de communication -- Engagement numérique}{RDÉE Canada}{Ottawa}
+\begin{itemize}
+  \item Développer et déployer des stratégies et campagnes numériques alignées avec les priorités du RDÉE Canada
+  \item Élaborer et maintenir les calendriers éditoriaux et de publication
+  \item Assurer une veille de l'actualité, des tendances numériques et des enjeux politiques, économiques et institutionnels
+  \item Analyser les performances numériques et proposer des recommandations d'optimisation
+  \item Contribuer à l'animation et à la gestion des communautés en ligne
+  \item Développer des plans de communication et autres outils stratégiques
+\end{itemize}
+
+\event{2024--2025}{Conseillère en communications numériques}{Ministère du Conseil exécutif (MCE)}{Québec}
+\begin{itemize}
+  \item Rédiger des plans de communication pour maintenir une image positive du MCE auprès des différents publics
+  \item Développer et maintenir des relations avec les partenaires internes et externes (collaborations entre ministères, campagnes gouvernementales)
+  \item Planifier et coordonner les outils de communication (site Quebec.ca, médias sociaux)
+  \item Coordonner le volet numérique de projets gouvernementaux (planification sur les réseaux sociaux, promotion de campagnes)
+\end{itemize}
+
+\event{2023--2025}{Attachée aux communications}{AELIÉS}{Université Laval}
+\begin{itemize}
+  \item Rédiger des plans de communication et coordonner le site Web, les médias sociaux et l'infolettre
+  \item Coordonner l'agenda universitaire annuel : planification, recherche de financement, édition et impression avec le graphiste
+  \item Superviser le travail du graphiste sur les visuels de communication
+  \item \textit{Projets :} création de 3 agendas consécutifs; réforme du site Web; animation de la soirée de clôture du sommet étudiant; animation du panel « Faciliter l'intégration sur le marché du travail »
+\end{itemize}
+
+\event{2022--2025}{Co-animatrice radio}{CHYZ 94.3}{Université Laval}
+\begin{itemize}
+  \item Co-animer l'émission \textit{Les Affamées du Midi} (actualité nationale, internationale et régionale, faits divers)
+  \item Couvrir l'actualité sur le terrain (grève des professeurs de l'Université Laval, marche pour le vote du scrutin)
+  \item Animer l'émission \textit{On en parle} en 2023
+\end{itemize}
+
+\event{Janv.--sept. 2023}{Chargée de communication (bénévole)}{Association canadienne pour les Nations Unies}{Toronto}
+\begin{itemize}
+  \item Programme \textit{Building Young Entrepreneurs (BYE) 2023 -- Green Jobs of the Future}
+  \item Mettre en place des stratégies de communication pour des campagnes de sensibilisation aux changements climatiques
+\end{itemize}
+
+\event{Août--sept. 2022}{Journaliste collaboratrice}{Magazine virtuel \textit{Femme au pluriel}}{Londres}
+\begin{itemize}
+  \item Rédiger un article d'actualité présentant l'actrice Halle Bailey, rôle principal de \textit{La Petite Sirène} de Disney
+\end{itemize}
+
+\event{Janv.--avr. 2022}{Coordinatrice de communication Web (stage)}{Équipe Marcom -- projet Perspective Web, Université d'Ottawa}{Ottawa}
+\begin{itemize}
+  \item Participer à la refonte du site Web de l'Université d'Ottawa
+  \item Remettre du contenu sur le nouveau site : pages des formations et images d'évènements passés
+\end{itemize}
+
+\event{Janv.--mai 2022}{Attachée de presse}{Jeux de la Science Politique}{Université d'Ottawa}
+\begin{itemize}
+  \item Répondre aux questions des journalistes
+  \item Rédiger les discours du président lors des jeux
+\end{itemize}
+
+\event{2020--2022}{Chargée de communication}{MEICAN}{Université d'Ottawa}
+\begin{itemize}
+  \item Mettre en place des plans de communication lors des événements étudiants pour informer sur les services du MEICAN
+  \item Diffuser l'information sur les réseaux sociaux
+\end{itemize}
+
+\sect{Centres d'intérêt}
+Art, natation, lecture, écriture, mode, films afro-américains, voyage, activités associatives, chant
+
+\end{document}
