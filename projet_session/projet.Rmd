@@ -1,0 +1,316 @@
+---
+title: "Dépendance céréalière et sous-alimentation"
+subtitle: "Maïs, mil et sorgho en Côte d'Ivoire, au Ghana et au Sénégal, 2010-2023 (POL-6078)"
+author: "Laetitia Zehe"
+date: "Décembre 2026"
+lang: fr
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: false
+    theme: flatly
+    code_folding: hide
+    self_contained: true
+  pdf_document:
+    toc: true
+    latex_engine: xelatex
+    keep_tex: true
+    fig_caption: true
+geometry: margin=2.5cm
+fontsize: 11pt
+---
+
+```{r setup, include=FALSE}
+# En PDF/LaTeX, le code n'est pas affiché (le repli de code n'existe qu'en HTML)
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 8.5, fig.height = 4.5,
+                      fig.align = "center", echo = knitr::is_html_output())
+source("code/analyse.R", chdir = TRUE)
+library(dplyr)
+
+# Raccourcis pour citer les résultats dans le texte
+v <- function(pays, col, d = 1) fr(resume[[col]][resume$Pays == pays], d)
+dc <- function(pays, cer, per, col = "dependance") {
+  x <- dep_cereale[dep_cereale$Pays == pays & dep_cereale$Cereale == cer & dep_cereale$Periode == per, ]
+  if (col == "dependance") fr(x$dependance)
+  else if (col == "production") fr(x$production / 3e6, 1)   # millions de t par an
+  else fr(x[[col]] / 3000, 0)                                # milliers de t par an
+}
+```
+
+# 1. Question de recherche et revue de littérature
+
+**Question.** Entre 2010 et 2023, la dépendance aux importations de céréales secondaires (maïs, mil, sorgho) va-t-elle de pair avec la sous-alimentation en Côte d'Ivoire, au Ghana et au Sénégal ?
+
+**Pourquoi ces trois pays.** Ce sont trois économies côtières de la CEDEAO, ouvertes au commerce, mais dont les systèmes céréaliers diffèrent : le maïs domine en Côte d'Ivoire et au Ghana, tandis que le Sénégal combine mil et sorgho produits localement et maïs largement importé. Leurs niveaux de sous-alimentation diffèrent aussi. Cette combinaison de points communs et de différences rend la comparaison instructive.
+
+**Pourquoi les céréales secondaires.** Le débat sur la dépendance ouest-africaine se concentre souvent sur le riz. Après la crise des prix de 2008, la production régionale de riz a progressé sans rattraper la consommation, et les importations ont comblé l'écart (Soullier et al., 2020). Sur 2009-2019, elles couvraient en moyenne 54 % de la consommation de riz en Côte d'Ivoire, 66 % au Ghana et 64 % au Sénégal, selon les données de l'USDA reprises par ces auteurs. Le maïs, le mil et le sorgho sont moins étudiés. Ils forment pourtant la base de l'alimentation rurale et, pour le maïs, de l'alimentation animale. Ce sont aussi les céréales que ces pays peuvent produire en quantité : c'est donc pour elles que le choix entre produire et importer se pose le plus directement.
+
+**Cadre.** La dépendance aux importations n'est ni bonne ni mauvaise en soi. Clapp (2017) propose de penser l'autosuffisance alimentaire comme un continuum plutôt que comme une alternative entre tout produire et tout importer : selon le contexte, soutenir la production locale peut se justifier politiquement et économiquement, ou au contraire coûter cher sans améliorer l'accès à la nourriture.
+
+**Un débat empirique ouvert.** Deux lectures s'opposent :
+
+- *La dépendance comme vulnérabilité.* Zahonogo (2025), avec un estimateur à variables instrumentales sur 27 pays d'Afrique subsaharienne (2000-2020), associe une plus grande ouverture aux importations céréalières à une sous-alimentation plus élevée.
+- *Le commerce comme assurance.* Kornher, Daniels et Tadesse (2026) ne trouvent pas de lien, à l'échelle africaine, entre dépendance céréalière et prévalence de la sous-alimentation ; selon eux, le commerce est souvent le moyen le plus efficace de compenser une mauvaise récolte locale.
+
+Van Ittersum et al. (2025) observent par ailleurs que l'autosuffisance céréalière de dix pays d'Afrique subsaharienne est passée de 84 % à 92 % entre 2010 et 2020, malgré la croissance démographique, tout en prévenant que la dépendance augmentera si les rendements ne progressent pas fortement.
+
+**Mesure de la sous-alimentation.** La FAO définit la prévalence de la sous-alimentation comme la part de la population dont la consommation alimentaire habituelle ne suffit pas à couvrir les besoins énergétiques d'une vie normale, active et saine (FAO et al., 2025). Il s'agit d'une estimation modélisée, publiée en moyennes sur trois ans et révisée à chaque édition.
+
+**Apport visé.** Les deux études empiriques citées raisonnent sur des panels régionaux ou continentaux. Une moyenne régionale peut toutefois masquer des trajectoires nationales opposées. Ce travail examine donc le lien pays par pays, sur une période récente qui inclut la pandémie de COVID-19 et la hausse des prix de 2022.
+
+# 2. Hypothèses
+
+Les deux lectures de la littérature donnent deux attentes opposées. Je teste la première et je retiens la seconde comme hypothèse concurrente.
+
+**H1 (vulnérabilité).** Dans chaque pays, les périodes de plus forte dépendance aux importations de céréales secondaires sont aussi celles de plus forte sous-alimentation. *Logique :* un pays dépendant subit davantage les chocs de prix mondiaux, ce qui réduit l'accès à la nourriture des ménages pauvres.
+
+**H1 concurrente (assurance).** La dépendance n'est pas liée à la sous-alimentation, ou l'est négativement, parce que les importations compensent les déficits de production.
+
+**H2 (comparaison entre pays).** Le pays le plus dépendant des trois est aussi celui où la sous-alimentation est la plus élevée.
+
+| Hypothèse | Appuyée si | Contredite si |
+|---|---|---|
+| H1 | r > 0,3 dans chacun des trois pays | r $\leq$ 0,3 dans au moins un pays |
+| H1 concurrente | r proche de 0 ou négatif | r > 0,3 |
+| H2 | le même pays arrive en tête des deux indicateurs (moyenne 2010-2023) | les classements diffèrent |
+
+Le seuil de 0,3, qui correspond conventionnellement à une corrélation modérée, est fixé avant l'analyse pour éviter d'interpréter les résultats après coup.
+
+# 3. Collecte et traitement des données
+
+**Source.** Toutes les données proviennent de **FAOSTAT** (FAO), consulté le 10 décembre 2026 :
+
+- domaine *Cultures et produits animaux* : production, quantités importées et quantités exportées de maïs, de mil et de sorgho, 2010-2023 ;
+- domaine *Sécurité alimentaire* : prévalence de la sous-alimentation, en moyennes sur trois ans.
+
+Les fichiers CSV bruts sont dans le dossier `data` et le code dans `code/analyse.R`, de sorte que toute l'analyse peut être refaite.
+
+**Indicateur de dépendance.** J'utilise le taux de dépendance aux importations au sens de la FAO :
+
+$$\text{Dépendance (\%)} = \frac{\text{Importations}}{\text{Production} + \text{Importations} - \text{Exportations}} \times 100$$
+
+Le dénominateur correspond à l'offre intérieure apparente. Les trois céréales sont additionnées en tonnes.
+
+**Choix de traitement.**
+
+- *Alignement temporel.* Les quantités sont cumulées sur les mêmes fenêtres de trois ans que la sous-alimentation (2010-2012, 2011-2013, …, 2021-2023), soit 12 périodes par pays.
+- *Riz exclu.* Dans FAOSTAT, le produit « Rice » désigne le riz paddy, alors que le commerce du riz se fait presque entièrement en riz usiné ou en brisures, enregistrés sous d'autres produits. L'extraction réalisée ne contient que le paddy, dont les échanges sont minimes : les additionner à la production aurait donné une dépendance au riz proche de zéro, ce qui est manifestement faux. Plutôt que d'utiliser une mesure erronée, j'ai restreint l'étude aux céréales secondaires.
+- *Blé exclu.* Le blé n'est presque pas cultivé dans ces trois pays : sa dépendance est proche de 100 % et ne varie pas avec la production locale. Il est donc hors du champ d'une étude sur le choix entre produire et importer.
+- *Stocks non pris en compte*, faute de données fiables par pays.
+
+L'indicateur mesure donc la dépendance pour les céréales *produites localement en quantité*, et non la dépendance céréalière totale, qui est bien plus élevée.
+
+# 4. Analyse et visualisation
+
+## 4.1 Évolution des deux indicateurs
+
+```{r g1, fig.cap="Figure 1. Taux de dépendance aux importations de céréales secondaires, par période de 3 ans"}
+g1
+```
+
+Le Sénégal se détache nettement : de `r v("Sénégal", "dep_debut")` % en 2010-2012, sa dépendance monte à `r v("Sénégal", "dep_fin")` % en 2021-2023. La Côte d'Ivoire et le Ghana restent presque autosuffisants (moins de 5 %). La Côte d'Ivoire voit sa dépendance doubler en fin de période, mais à partir d'un niveau très bas.
+
+```{r g2, fig.cap="Figure 2. Prévalence de la sous-alimentation, par période de 3 ans (FAO)"}
+g2
+```
+
+La sous-alimentation recule dans les trois pays, surtout au Sénégal où elle est divisée par deux (de `r v("Sénégal", "sa_debut")` % à `r v("Sénégal", "sa_fin")` %). La Côte d'Ivoire reste le pays le plus touché tout au long de la période et connaît une légère remontée après 2019-2021. Au Ghana, la baisse n'est pas continue : la sous-alimentation augmente d'abord jusqu'en 2015-2017, puis diminue.
+
+## 4.2 Relation entre dépendance et sous-alimentation
+
+```{r g3, fig.cap="Figure 3. Dépendance et sous-alimentation, période par période (les points sont reliés dans l'ordre chronologique)"}
+g3
+```
+
+Les trois trajectoires n'ont pas la même forme. Au Ghana, les deux indicateurs montent puis redescendent ensemble. Au Sénégal, la dépendance augmente alors que la sous-alimentation baisse fortement. En Côte d'Ivoire, la sous-alimentation baisse d'abord à dépendance à peu près constante, puis les deux indicateurs remontent légèrement ensemble en fin de période.
+
+```{r g4, fig.cap="Figure 4. Importations annuelles moyennes par céréale, 2010-2021"}
+g4
+```
+
+Les importations portent presque uniquement sur le maïs. Le mil et le sorgho sont quasi entièrement produits sur place. Le Sénégal importe à lui seul beaucoup plus de maïs que les deux autres pays réunis.
+
+```{r tableau}
+rob <- base |>
+  group_by(Pays) |>
+  summarise(rho = cor(dependance, sous_alim, method = "spearman"))
+
+resume |>
+  left_join(rob, by = "Pays") |>
+  transmute(Pays,
+            `Dépendance 2010-2012 (%)` = fr(dep_debut),
+            `Dépendance 2021-2023 (%)` = fr(dep_fin),
+            `Sous-alim. 2010-2012 (%)` = fr(sa_debut),
+            `Sous-alim. 2021-2023 (%)` = fr(sa_fin),
+            `r de Pearson` = fr(r, 2),
+            `rho de Spearman` = fr(rho, 2)) |>
+  knitr::kable(caption = "Tableau 1. Indicateurs en début et en fin de période et corrélations (12 périodes par pays)",
+               align = "lrrrrrr")
+```
+
+Le coefficient de Spearman, qui repose sur les rangs, sert de contrôle : s'il donne le même sens que celui de Pearson, le résultat ne dépend pas d'une ou deux valeurs extrêmes. C'est le cas ici, même si le lien négatif est plus faible avec Spearman en Côte d'Ivoire et pratiquement nul au Sénégal.
+
+## 4.3 Résultats par hypothèse
+
+```{r resultats, results='asis', echo=FALSE}
+verdict <- function(r) {
+  if (r > 0.3) "va dans le sens de H1"
+  else if (r < -0.3) "contredit H1 et va dans le sens de l'hypothèse concurrente"
+  else "indique un lien faible, qui n'appuie pas H1"
+}
+
+cat("**H1**\n\n")
+for (i in seq_len(nrow(resume))) {
+  cat("- **", resume$Pays[i], "** : r = ", fr(resume$r[i], 2), ", ce qui ",
+      verdict(resume$r[i]), ".\n", sep = "")
+}
+n_ok <- sum(resume$r > 0.3)
+cat("\nBilan : H1 est appuyée dans ", n_ok, " pays sur ", nrow(resume), ". ",
+    if (n_ok == nrow(resume)) "Elle est donc appuyée pour l'ensemble des trois pays."
+    else "Comme elle devait se vérifier dans chaque pays, elle n'est pas appuyée globalement.",
+    "\n\n", sep = "")
+
+m <- base |> group_by(Pays) |> summarise(d = mean(dependance), s = mean(sous_alim))
+a <- m$Pays[which.max(m$d)]
+b <- m$Pays[which.max(m$s)]
+art <- c("Côte d'Ivoire" = "la Côte d'Ivoire", "Ghana" = "le Ghana", "Sénégal" = "le Sénégal")
+cat("**H2**\n\nSur l'ensemble de la période, le pays le plus dépendant est ", art[a],
+    " et le plus touché par la sous-alimentation est ", art[b], ". ",
+    if (a == b) "H2 est appuyée." else "H2 n'est pas appuyée.", "\n", sep = "")
+```
+
+**Précaution d'interprétation.** Les 12 périodes de chaque pays se chevauchent (deux fenêtres voisines partagent deux années sur trois). Elles ne sont donc pas indépendantes, et le nombre réel d'observations est bien inférieur à 12. Ces corrélations décrivent des évolutions communes ; elles ne démontrent pas de causalité et ne se prêtent pas à un test de signification classique. Deux séries qui suivent chacune une tendance de fond peuvent aussi être corrélées sans lien direct entre elles.
+
+# 5. Discussion
+
+## 5.1 Interprétation
+
+**Aucun lien uniforme.** Les résultats n'appuient ni H1 ni H2. Le sens de la relation change d'un pays à l'autre : positif au Ghana (r = `r v("Ghana", "r", 2)`), négatif en Côte d'Ivoire (r = `r v("Côte d'Ivoire", "r", 2)`) et quasi nul au Sénégal (r = `r v("Sénégal", "r", 2)`). Pris ensemble, ces résultats sont plus proches de Kornher et al. (2026), qui ne trouvent pas de lien systématique, que de Zahonogo (2025). Ils illustrent aussi ce que l'approche pays par pays voulait vérifier : une relation moyenne cacherait ici trois trajectoires différentes.
+
+**Au Ghana, une cause commune plutôt qu'un effet des importations.** Le Ghana est le seul pays où H1 est appuyée, mais le mécanisme semble différent de celui que propose H1. La hausse simultanée des deux indicateurs jusqu'en 2015-2017 coïncide avec une stagnation de la production de maïs, autour de `r dc("Ghana", "Maïs", "2015-2017", "production")` million de tonnes par an, comme au début de la décennie. Les importations de maïs augmentent alors pour compenser, et la dépendance au maïs passe de `r dc("Ghana", "Maïs", "2010-2012")` % à `r dc("Ghana", "Maïs", "2015-2017")` %. Ensuite, la production de maïs double presque (`r dc("Ghana", "Maïs", "2021-2023", "production")` millions de tonnes par an en 2021-2023), et la dépendance comme la sous-alimentation reculent. Les deux indicateurs semblent donc suivre la même variable, la récolte locale, sans que les importations causent la sous-alimentation. Dans ce cas, les importations ont plutôt joué le rôle d'amortisseur décrit par l'hypothèse concurrente.
+
+**Au Sénégal, un effet de composition.** Le Sénégal est de loin le pays le plus dépendant, alors que sa sous-alimentation a été divisée par deux. La hausse de sa dépendance globale cache une évolution plus nuancée. Les importations de maïs ont plus que triplé (de `r dc("Sénégal", "Maïs", "2010-2012", "importations")` à `r dc("Sénégal", "Maïs", "2021-2023", "importations")` milliers de tonnes par an), mais la production a augmenté encore plus vite, si bien que la dépendance *au maïs* a en fait baissé, de `r dc("Sénégal", "Maïs", "2010-2012")` % à `r dc("Sénégal", "Maïs", "2021-2023")` %. L'indicateur global augmente parce que le maïs, seule céréale largement importée, pèse de plus en plus lourd par rapport au mil et au sorgho, produits sur place. Une partie de ce maïs importé sert probablement à l'alimentation animale, ce qui expliquerait qu'il n'ait guère d'effet direct sur l'accès des ménages à la nourriture ; cette hypothèse reste à vérifier.
+
+**En Côte d'Ivoire, une sous-alimentation qui ne dépend pas des céréales secondaires.** La forte baisse de la sous-alimentation jusqu'en 2019-2021 s'est produite alors que la dépendance restait très faible et stable, autour de 1 à 2 %. Les céréales secondaires ne peuvent donc pas l'expliquer : d'autres facteurs, comme la croissance économique ou l'accès au riz et aux tubercules, ont vraisemblablement joué un rôle plus important. La remontée commune des deux indicateurs après 2019-2021 mérite toutefois attention. Elle coïncide avec la pandémie et la flambée des prix de 2022, et pourrait signaler une vulnérabilité naissante, mais trois périodes ne suffisent pas à conclure.
+
+**Ce que cela implique pour le débat sur l'autosuffisance.** Ces résultats rejoignent Clapp (2017) : un même niveau de dépendance n'a pas les mêmes effets selon le contexte. Pour les céréales secondaires, la dépendance de ces trois pays reste limitée, et ce n'est pas elle qui détermine l'évolution de la sous-alimentation. Le cas du Ghana montre surtout que la production locale et le commerce ne s'opposent pas : les importations compensent les mauvaises années, et les gains de production réduisent à la fois la dépendance et la faim. La question reste ouverte pour le riz, où la dépendance est bien plus forte et où l'exposition aux prix mondiaux est donc plus probable.
+
+## 5.2 Les outils utilisés
+
+### Outil 1 : Claude (intelligence artificielle générative)
+
+**Qu'est-ce que Claude ?** Claude est un modèle de langage de grande taille (LLM) développé par Anthropic. Il comprend et génère du texte, réalise des tâches d'analyse et peut proposer des pistes de raisonnement. Il garde la cohérence sur de longues conversations, peut critiquer ses propres réponses et reconnaît explicitement ses limites.
+
+**Utilisation dans cette recherche.** J'ai utilisé Claude à plusieurs étapes du projet :
+
+1. *Affinement de la question de recherche.* Ma question de départ était trop large. J'ai soumis plusieurs formulations à Claude, qui a commenté leur clarté, leur testabilité empirique et leur originalité. J'ai ainsi abouti à une question précise : le lien entre dépendance aux importations céréalières et sous-alimentation, pays par pays.
+2. *Synthèse de la littérature.* À partir des articles rassemblés, Claude m'a aidée à dégager les points clés, à repérer les désaccords entre auteurs (notamment entre Zahonogo, 2025, et Kornher et al., 2026) et à identifier la lacune visée.
+3. *Structuration des hypothèses.* Claude m'a aidée à transformer mes intuitions en hypothèses formulées explicitement (H1, hypothèse concurrente, H2), avec leur logique et des critères de validation fixés à l'avance.
+4. *Aide à la programmation R.* Claude a proposé le script d'analyse (lecture des fichiers FAOSTAT, calcul de la dépendance, graphiques) et des solutions lorsque le rendu du document échouait. J'ai exécuté ce code et vérifié ses résultats.
+5. *Amélioration rédactionnelle.* J'ai soumis des sections du texte à Claude pour en améliorer la clarté, la fluidité et la cohérence. Il signalait les passages ambigus et proposait des reformulations.
+
+**Avantages.**
+
+- *Vitesse :* le travail sur la question, les hypothèses et le code a été considérablement accéléré grâce à une rétroaction immédiate.
+- *Ouverture :* entraîné sur de vastes corpus, Claude suggère des liens ou des lacunes que je n'aurais pas forcément vus seule.
+- *Itération :* la possibilité de discuter, plutôt que d'obtenir une réponse unique, m'a permis d'affiner progressivement mes idées.
+- *Regard extérieur :* n'ayant pas d'attachement à mes idées, Claude formulait des critiques directes, ce qui m'a poussée à renforcer mes arguments.
+
+**Limites et gestion des risques.**
+
+- *Hallucinations :* Claude peut produire un contenu plausible mais faux. J'ai donc vérifié chaque référence (existence, auteurs, chiffres cités) auprès des sources primaires.
+- *Connaissances datées :* ses connaissances s'arrêtent à une certaine date ; les publications et les données les plus récentes peuvent lui échapper. Les données ont donc été extraites directement de FAOSTAT.
+- *Jugement humain :* Claude propose, mais les décisions finales m'appartiennent, en particulier le choix des cas, le périmètre de l'étude et la version remise.
+
+**Stratégie :** j'ai traité Claude comme un assistant compétent mais faillible : une ressource pour accélérer le travail, pas une autorité.
+
+### Outil 2 : Consensus (plateforme d'IA pour l'analyse de la littérature)
+
+**Qu'est-ce que Consensus ?** Consensus indexe des millions d'articles scientifiques et utilise des modèles de langage pour en extraire les éléments qui répondent directement à une question de recherche, plutôt que de devoir parcourir les résumés un par un sur Google Scholar.
+
+**Utilisation dans cette recherche.**
+
+1. *Recherche initiale.* J'ai posé ma question en langage naturel, par exemple : « Does cereal import dependence increase undernourishment in Sub-Saharan Africa? ». Consensus a renvoyé une liste hiérarchisée d'articles, chacun accompagné d'un bref résumé de sa pertinence.
+2. *Filtrage.* Le tri automatique des articles hors sujet a réduit le temps consacré à des lectures éloignées de ma question.
+3. *Synthèse.* La fonction « Consensus Meter » indique dans quelle mesure les études trouvées soutiennent ou non une relation, avec les articles correspondants. Elle a confirmé que la littérature est partagée sur le lien entre dépendance et insécurité alimentaire.
+4. *Identification de la lacune.* J'ai trouvé peu d'études comparant les trajectoires nationales de plusieurs pays ouest-africains, ce qui a confirmé l'intérêt de l'approche pays par pays.
+
+**Avantages.**
+
+- *Gain de temps :* j'ai pu concentrer mes lectures sur les articles réellement pertinents.
+- *Découverte d'articles récents :* l'analyse sémantique fait remonter des travaux récents ou peu cités, comme des documents de travail de 2025, que le classement par citations de Google Scholar aurait relégués.
+- *Synthèse rapide :* une vue d'ensemble immédiate de l'état du débat, là où les méta-analyses sont rares et longues à paraître.
+- *Traçabilité :* chaque affirmation est reliée aux articles qui la soutiennent, ce qui permet de la vérifier.
+
+**Limites.**
+
+- *Qualité de l'extraction automatique :* si l'IA comprend mal un article, l'erreur se propage. J'ai donc lu les résumés originaux plutôt que de me fier aux seuls résumés générés.
+- *Biais linguistique :* Consensus couvre surtout la littérature anglophone évaluée par les pairs ; les travaux en français et la littérature grise (rapports d'organisations, notamment) y sont moins présents.
+- *Pas de texte intégral :* pour les articles centraux, j'ai consulté le texte complet auprès des éditeurs ou des dépôts en libre accès.
+
+**Stratégie :** Consensus m'a servi d'outil de filtrage, pas de substitut à la lecture.
+
+### Outil 3 : R et R Markdown (langage de programmation statistique)
+
+**Qu'est-ce que R ?** R est un langage libre conçu pour la statistique, l'analyse de données et la visualisation. Contrairement aux outils « pointer-cliquer » comme Excel ou SPSS, chaque opération sur les données y est écrite dans un script lisible et reproductible.
+
+**Utilisation dans cette recherche.** R a servi à toute l'analyse, de l'importation à la visualisation :
+
+1. *Importation et préparation :* lecture des fichiers CSV de FAOSTAT, harmonisation des noms de pays (à partir de leur code ONU), gestion des années sans échanges, regroupement par céréale.
+2. *Calculs :* cumul des quantités sur des fenêtres de trois ans, taux de dépendance, corrélations de Pearson et de Spearman par pays.
+3. *Visualisations :* quatre graphiques produits avec le package ggplot2 (évolution de la dépendance, évolution de la sous-alimentation, relation entre les deux, importations par céréale).
+4. *Rapport :* R Markdown réunit texte, code, résultats et graphiques dans un seul document, exportable en HTML et en PDF.
+5. *Contrôle de qualité :* vérification de la cohérence des totaux et repérage des anomalies. Ces contrôles ont révélé que le produit « Rice » ne couvrait que le riz paddy, dont les échanges sont minimes, ce qui a conduit à exclure le riz de l'étude.
+
+**Avantages.**
+
+- *Reproductibilité :* chaque nombre, graphique et tableau du rapport est produit par le code. N'importe qui peut relancer l'analyse et obtenir les mêmes résultats.
+- *Transparence des choix :* chaque décision est visible dans le code. Quelqu'un qui préférerait une autre fenêtre temporelle ou un autre indicateur peut le modifier et comparer.
+- *Évolutivité :* ajouter des pays ou des céréales suppose seulement d'ajouter les fichiers de données et de relancer le script ; tout se met à jour automatiquement.
+- *Flexibilité :* une analyse supplémentaire, comme une régression avec le PIB par habitant, ne demande que quelques lignes.
+- *Standard académique :* R est très utilisé en sciences sociales quantitatives, ce qui rend le travail compatible avec les pratiques de recherche actuelles.
+
+**Limites.**
+
+- *Courbe d'apprentissage :* R demande d'apprendre une syntaxe et des concepts de programmation.
+- *Accessibilité :* un lecteur qui ne lit pas le code peut avoir du mal à vérifier certains choix, même si R Markdown facilite la lecture.
+- *Responsabilité :* une erreur de programmation peut produire des résultats faux mais convaincants.
+
+**Stratégie :** après chaque calcul, j'ai vérifié quelques valeurs à la main dans les fichiers de données pour m'assurer que le code faisait bien ce qui était prévu, et je me suis appuyée sur les bonnes pratiques présentées dans *R for Data Science* (Wickham et al., 2023).
+
+## 5.3 Synergie entre les outils
+
+**Claude, puis Consensus, puis R.** Claude m'a aidée à clarifier la question, Consensus à trouver la littérature pertinente, et R à analyser les données de FAOSTAT au regard de cette littérature.
+
+**Des boucles d'aller-retour.** Après avoir obtenu les résultats dans R, j'ai utilisé Claude pour les interpréter. Cela m'a amenée à revenir à la littérature, puis à affiner l'analyse : c'est par exemple ainsi qu'est apparu l'effet de composition observé au Sénégal.
+
+**Une documentation cohérente.** Les trois outils laissent des traces vérifiables : des conversations, des articles référencés et du code. Le rapport final réunit ces éléments dans un même document reproductible.
+
+## 5.4 Limites
+
+- **Riz absent :** c'est la principale limite. Le riz est la céréale la plus importée par ces trois pays ; les conclusions valent pour les céréales secondaires et ne s'étendent pas à la dépendance céréalière totale.
+- **Échantillon réduit :** trois pays et des périodes qui se chevauchent ; aucune généralisation n'est possible.
+- **Données modélisées :** la sous-alimentation est une estimation révisée à chaque édition, et certaines quantités de production ou de commerce sont elles-mêmes estimées par la FAO ou reconstituées à partir des données des partenaires commerciaux.
+- **Usages non distingués :** l'indicateur ne sépare pas le maïs destiné à l'alimentation humaine de celui destiné à l'élevage.
+- **Facteurs non contrôlés :** revenus, prix alimentaires, climat, conflits et politiques publiques peuvent influencer les deux indicateurs à la fois.
+
+## 5.5 Pistes futures
+
+- Intégrer le riz en téléchargeant son commerce sous ses différentes formes (riz décortiqué, riz usiné, brisures) et en convertissant le tout en équivalent riz usiné.
+- Utiliser les bilans alimentaires de la FAO pour distinguer l'alimentation humaine de l'alimentation animale.
+- Étendre l'analyse aux autres pays de la CEDEAO et passer à un modèle en panel avec contrôles (PIB par habitant, indice des prix alimentaires).
+- Raisonner sur les variations d'une année à l'autre plutôt que sur les niveaux, pour limiter l'effet des tendances communes.
+
+# 6. Bibliographie
+
+- Anthropic. (2026). *Claude* [modèle de langage]. <https://claude.ai>
+- Clapp, J. (2017). Food self-sufficiency: Making sense of it, and when it makes sense. *Food Policy, 66*, 88-96. <https://doi.org/10.1016/j.foodpol.2016.12.001>
+- Consensus. (2026). *Consensus* [plateforme de recherche]. <https://consensus.app>
+- FAO. (2026). *FAOSTAT* [base de données]. Consulté le 10 décembre 2026. <https://www.fao.org/faostat/>
+- FAO, FIDA, UNICEF, PAM et OMS. (2025). *The State of Food Security and Nutrition in the World 2025*. FAO. <https://doi.org/10.4060/cd6008en>
+- Kornher, L., Daniels, I. et Tadesse, G. (2026). Science for Africa's future food security: The need for an all-Africa food supply strategy. *Food Security*. Publié en ligne le 4 février 2026. <https://doi.org/10.1007/s12571-025-01635-4>
+- Soullier, G., Demont, M., Arouna, A., Lançon, F. et Mendez del Villar, P. (2020). The state of rice value chain upgrading in West Africa. *Global Food Security, 25*, 100365. <https://doi.org/10.1016/j.gfs.2020.100365>
+- van Ittersum, M. K., Alimagham, S., Silva, J. V., Adjei-Nsiah, S., Baijukya, F. P., Bala, A., … van Loon, M. P. (2025). Prospects for cereal self-sufficiency in sub-Saharan Africa. *Proceedings of the National Academy of Sciences, 122*(24), e2423669122. <https://doi.org/10.1073/pnas.2423669122>
+- Wickham, H., Çetinkaya-Rundel, M. et Grolemund, G. (2023). *R for Data Science* (2e éd.). O'Reilly. <https://r4ds.hadley.nz>
+- Zahonogo, W. A. (2025). *Cereal trade and food security: Empirical evidence for Sub-Saharan African countries* (Working Paper 005-2025). African Economic Research Consortium. <https://publication.aercafricalibrary.org/handle/123456789/3984>
